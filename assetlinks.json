@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.gamebaba2026.twa",
+        "sha256_cert_fingerprints": ["97:EC:8E:97:E6:DC:54:EB:EB:85:70:21:9A:4B:6E:1E:FA:B2:77:80:00:B8:5E:EC:58:1B:FE:D4:12:CD:91:69"]
+      }
+    }]
