@@ -1,0 +1,19 @@
+{
+  "name": "Ludo 3D Classic Online",
+  "short_name": "Ludo 3D",
+  "description": "Play 3D Ludo Classic online with friends, local pass & play, or smart AI bots.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
