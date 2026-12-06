@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy - Ludo 3D Classic Online</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #090d16; color: #e2e8f0; line-height: 1.6; max-width: 800px; margin: 40px auto; padding: 0 20px; }
+    h1, h2 { color: #38bdf8; }
+    a { color: #60a5fa; }
+  </style>
+</head>
+<body>
+  <h1>Privacy Policy</h1>
+  <p><strong>Effective Date:</strong> December 7, 2026</p>
+  <p><strong>Ludo 3D Classic Online</strong> ("we," "our," or "us") operates the Ludo 3D Classic Online mobile application and web game. This page informs you of our policies regarding the collection, use, and disclosure of information when you use our game.</p>
+
+  <h2>1. Information We Collect</h2>
+  <p>We do not require you to create an account or submit personal details such as your real name, phone number, or home address to play. Game progress and local settings are stored on your device.</p>
+
+  <h2>2. Third-Party Services &amp; Advertising</h2>
+  <p>Our app uses third-party services such as <strong>Google AdSense / Google AdMob (H5 Games Ads)</strong> to serve optional rewarded advertisements. These services may collect device identifiers, IP addresses, and interaction data to display relevant ads and prevent fraud in accordance with <a href="https://google.com" target="_blank" rel="noopener">Google's Privacy Policy</a>.</p>
+
+  <h2>3. Children's Privacy</h2>
+  <p>Our game is intended for a general audience and does not knowingly collect personally identifiable information from children under 13.</p>
+
+  <h2>4. Changes to This Policy</h2>
+  <p>We may update this Privacy Policy from time to time. Any changes will be posted on this page with an updated effective date.</p>
+
+  <h2>5. Contact Us</h2>
+  <p>If you have any questions about this Privacy Policy, contact us at: <strong>your-email@gmail.com</strong></p>
+</body>
+</html>
