@@ -169,16 +169,13 @@
   <div id="choiceModal" class="modal-backdrop">
     <div class="modal-card">
       <h3 style="text-align:center;">🎯 Pick Your Exact Dice Roll</h3>
-      <p class="subtitle">Select 1 to 6. Watch a short ad for free, or pay ₹1 per number (max ₹6).</p>
+      <p class="subtitle">Select 1 to 6. Watch a short ad for free</p>
       <div class="num-grid" id="numGrid">
         <button data-num="1">1</button><button data-num="2">2</button><button data-num="3">3</button>
         <button data-num="4">4</button><button data-num="5">5</button><button data-num="6" class="picked">6</button>
       </div>
       <button class="primary-btn" id="watchAdBtn" onclick="triggerRewardedAdForRoll()">
         🎬 Watch Short Video Ad (Free Roll <span id="adNumLabel">6</span>)
-      </button>
-      <button class="magic-btn" style="padding:12px; font-size:0.95rem;" onclick="triggerRupeePaymentForRoll()">
-        ₹ Pay ₹<span id="payAmtLabel">6</span> for Instant Roll <span id="payNumLabel">6</span>
       </button>
       <button style="background:#334155;" onclick="closeChoiceModal()">Cancel</button>
     </div>
