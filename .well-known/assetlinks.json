@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "io.github.gamebaba2026.twa",
-        "sha256_cert_fingerprints": ["97:EC:8E:97:E6:DC:54:EB:EB:85:70:21:9A:4B:6E:1E:FA:B2:77:80:00:B8:5E:EC:58:1B:FE:D4:12:CD:91:69"]
+        "sha256_cert_fingerprints": ["84:7B:7F:B7:27:93:AF:F4:6A:23:B3:43:7F:D8:54:61:8E:76:AC:75:C4:D1:2D:91:4B:49:D9:53:2E:D7:72:14"]
       }
     }]
