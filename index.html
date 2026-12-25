@@ -1206,8 +1206,8 @@ function ensureMoveBounceLoop() {
   }
   moveBounceRaf = requestAnimationFrame(tick);
 }
-        function getBoardQuarterTurns() {
-      if (state.mode !== "online") return 0;
+     function getBoardQuarterTurns() {
+      if (state.mode !== "online" && state.mode !== "bot") return 0;
       let myIdx = -1;
       if (typeof state.myColor === "number") {
         myIdx = state.myColor;
@@ -1219,6 +1219,7 @@ function ensureMoveBounceLoop() {
       if (myIdx < 0 || myIdx > 3) return 0;
       return (3 - myIdx + 4) % 4;
     }
+
 
     function unrotateBoardPoint(x, y) {
       const turns = getBoardQuarterTurns();
