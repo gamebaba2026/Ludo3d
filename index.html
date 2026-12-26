@@ -126,17 +126,21 @@
       color: #0f172a;
       font-size: 16px;
     }
-        @keyframes diceHandBounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
+            @keyframes diceHandPoint {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(5px); }
     }
     .pp-hand {
       display: none;
       font-size: 18px;
       line-height: 1;
-      animation: diceHandBounce 0.65s ease-in-out infinite;
+      animation: diceHandPoint 0.6s ease-in-out infinite;
     }
     .pp-dice-btn.show-hand .pp-hand { display: inline-block; }
+
+    /* Pin right-side corners to the right even when the left corner is hidden */
+    #cornerTR, #cornerBR { margin-left: auto; }
+    #cornerTL, #cornerBL { margin-right: auto; }
 
     /* Hide bottom "Your turn / Tap dice" bar in ALL 3 modes */
     #controlsBox { display: none !important; }
@@ -149,7 +153,7 @@
       display: none !important;
     }
 
-    /* Lobby inputs for Pass & Play player names */
+    /* Hide 4-player Pass & Play inputs by default (shown only in Pass & Play) */
     #passPlayNamesBox {
       display: none;
       grid-template-columns: repeat(2, 1fr);
@@ -159,17 +163,7 @@
       margin: 8px auto;
     }
     #passPlayNamesBox.active { display: grid; }
-    .pp-name-input {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 2px solid var(--pp-color, #475569);
-      background: #0f172a;
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 13px;
-    }
+
     
 
 
@@ -230,7 +224,7 @@
       </div>
     </div>
   </div>
-      <div id="passPlayNamesBox" class="active">
+      <div id="passPlayNamesBox">
       <input id="ppInput0" class="pp-name-input" style="--pp-color:#ef4444" type="text" placeholder="Red name (optional)" />
       <input id="ppInput1" class="pp-name-input" style="--pp-color:#22c55e" type="text" placeholder="Green name (optional)" />
       <input id="ppInput3" class="pp-name-input" style="--pp-color:#3b82f6" type="text" placeholder="Blue name (optional)" />
@@ -257,10 +251,10 @@
     <div id="roomBanner" class="room-banner" style="display:none;"></div>
     <div id="passPlayTopRow" class="pp-dice-row">
       <button type="button" class="pp-dice-btn" id="cornerTL">
-        <span class="pp-hand">👆</span><span class="pp-name"></span><span class="pp-dice-face">-</span>
+        <span class="pp-hand">👉</span><span class="pp-name"></span><span class="pp-dice-face">-</span>
       </button>
       <button type="button" class="pp-dice-btn" id="cornerTR">
-        <span class="pp-hand">👆</span><span class="pp-name"></span><span class="pp-dice-face">-</span>
+        <span class="pp-hand">👉</span><span class="pp-name"></span><span class="pp-dice-face">-</span>
       </button>
     </div>
     <div class="board-stage">
@@ -270,10 +264,10 @@
     </div>
         <div id="passPlayBottomRow" class="pp-dice-row">
       <button type="button" class="pp-dice-btn" id="cornerBL">
-        <span class="pp-hand">👆</span><span class="pp-name"></span><span class="pp-dice-face">-</span>
+        <span class="pp-hand">👉</span><span class="pp-name"></span><span class="pp-dice-face">-</span>
       </button>
       <button type="button" class="pp-dice-btn" id="cornerBR">
-        <span class="pp-hand">👆</span><span class="pp-name"></span><span class="pp-dice-face">-</span>
+        <span class="pp-hand">👉</span><span class="pp-name"></span><span class="pp-dice-face">-</span>
       </button>
     </div>
     <div class="controls" id="controlsBox">
@@ -889,7 +883,18 @@
       if (currentColor() !== colIdx) return;
       handleDiceTap();
     }
+    
+    function syncLobbyPassPlayNames() {
+      const box = document.getElementById("passPlayNamesBox");
+      if (!box) return;
+      const isPassPlay = state.mode !== "bot" && state.mode !== "online";
+      box.classList.toggle("active", isPassPlay);
+    }
 
+    document.addEventListener("click", () => {
+      setTimeout(syncLobbyPassPlayNames, 0);
+    });
+    
     function syncPassPlayDice() {
       const topRow = document.getElementById("passPlayTopRow");
       const bottomRow = document.getElementById("passPlayBottomRow");
@@ -900,6 +905,12 @@
       const isMatchOpen = gameScreen.classList.contains("active") && state.phase !== "OVER";
       const isPassPlay = state.mode !== "bot" && state.mode !== "online";
       gameScreen.classList.toggle("mode-passplay", isMatchOpen && isPassPlay);
+            const hideChat = isMatchOpen && isPassPlay;
+      document.querySelectorAll('[id*="chat" i], [class*="chat" i], button').forEach(el => {
+        const isChatEl = /chat/i.test(el.id) || /chat/i.test(String(el.className)) || el.textContent.trim().toLowerCase() === "chat";
+        if (isChatEl) el.style.display = hideChat ? "none" : "";
+      });
+      
       if (isMatchOpen && isPassPlay) applyPassPlayNames();
 
       if (!isMatchOpen) {
