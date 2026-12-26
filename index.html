@@ -126,6 +126,51 @@
       color: #0f172a;
       font-size: 16px;
     }
+        @keyframes diceHandBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .pp-hand {
+      display: none;
+      font-size: 18px;
+      line-height: 1;
+      animation: diceHandBounce 0.65s ease-in-out infinite;
+    }
+    .pp-dice-btn.show-hand .pp-hand { display: inline-block; }
+
+    /* Hide bottom "Your turn / Tap dice" bar in ALL 3 modes */
+    #controlsBox { display: none !important; }
+
+    /* Hide Chat, turn notification label, and status text in Pass & Play */
+    #gameScreen.mode-passplay #turnLabel,
+    #gameScreen.mode-passplay #statusText,
+    #gameScreen.mode-passplay [id*="chat" i],
+    #gameScreen.mode-passplay [class*="chat" i] {
+      display: none !important;
+    }
+
+    /* Lobby inputs for Pass & Play player names */
+    #passPlayNamesBox {
+      display: none;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 360px;
+      margin: 8px auto;
+    }
+    #passPlayNamesBox.active { display: grid; }
+    .pp-name-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 2px solid var(--pp-color, #475569);
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    
 
 
   </style>
@@ -185,6 +230,13 @@
       </div>
     </div>
   </div>
+      <div id="passPlayNamesBox" class="active">
+      <input id="ppInput0" class="pp-name-input" style="--pp-color:#ef4444" type="text" placeholder="Red name (optional)" />
+      <input id="ppInput1" class="pp-name-input" style="--pp-color:#22c55e" type="text" placeholder="Green name (optional)" />
+      <input id="ppInput3" class="pp-name-input" style="--pp-color:#3b82f6" type="text" placeholder="Blue name (optional)" />
+      <input id="ppInput2" class="pp-name-input" style="--pp-color:#eab308" type="text" placeholder="Yellow name (optional)" />
+      </div>
+  
 
   <div id="gameScreen" class="screen">
     <div class="hud" id="topHud">
@@ -204,11 +256,11 @@
     <div id="podiumBar" class="podium-bar" style="display:none;"></div>
     <div id="roomBanner" class="room-banner" style="display:none;"></div>
     <div id="passPlayTopRow" class="pp-dice-row">
-      <button type="button" class="pp-dice-btn" id="ppDice0" style="--pp-color:#ef4444" onclick="handlePassPlayDiceTap(0)">
-        <span id="ppName0">Red</span><span class="pp-dice-face" id="ppFace0">-</span>
+      <button type="button" class="pp-dice-btn" id="cornerTL">
+        <span class="pp-hand">👆</span><span class="pp-name"></span><span class="pp-dice-face">-</span>
       </button>
-      <button type="button" class="pp-dice-btn" id="ppDice1" style="--pp-color:#22c55e" onclick="handlePassPlayDiceTap(1)">
-        <span id="ppName1">Green</span><span class="pp-dice-face" id="ppFace1">-</span>
+      <button type="button" class="pp-dice-btn" id="cornerTR">
+        <span class="pp-hand">👆</span><span class="pp-name"></span><span class="pp-dice-face">-</span>
       </button>
     </div>
     <div class="board-stage">
@@ -217,13 +269,13 @@
       </div>
     </div>
         <div id="passPlayBottomRow" class="pp-dice-row">
-      <button type="button" class="pp-dice-btn" id="ppDice3" style="--pp-color:#3b82f6" onclick="handlePassPlayDiceTap(3)">
-        <span id="ppName3">Blue</span><span class="pp-dice-face" id="ppFace3">-</span>
+      <button type="button" class="pp-dice-btn" id="cornerBL">
+        <span class="pp-hand">👆</span><span class="pp-name"></span><span class="pp-dice-face">-</span>
       </button>
-      <button type="button" class="pp-dice-btn" id="ppDice2" style="--pp-color:#eab308" onclick="handlePassPlayDiceTap(2)">
-        <span id="ppName2">Yellow</span><span class="pp-dice-face" id="ppFace2">-</span>
+      <button type="button" class="pp-dice-btn" id="cornerBR">
+        <span class="pp-hand">👆</span><span class="pp-name"></span><span class="pp-dice-face">-</span>
       </button>
-        </div>
+    </div>
     <div class="controls" id="controlsBox">
       <div style="flex:1; display:flex; flex-direction:column; gap:5px;">
         <div class="status-text" id="statusText">Tap the dice to roll!</div>
@@ -823,45 +875,78 @@
       return valid;
     }
     function handleDiceTap() { if (state.phase === "ROLL" && isMyTurn()) rollDice(null); }
-        function handlePassPlayDiceTap(colIdx) {
+            function applyPassPlayNames() {
       if (state.mode === "bot" || state.mode === "online") return;
+      if (!Array.isArray(state.playerNames)) state.playerNames = ["", "", "", ""];
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById("ppInput" + i);
+        const val = el ? el.value.trim() : "";
+        state.playerNames[i] = val || COLOR_NAMES[i];
+      }
+    }
+
+    function handleCornerDiceTap(colIdx) {
       if (currentColor() !== colIdx) return;
       handleDiceTap();
     }
 
-                function syncPassPlayDice() {
+    function syncPassPlayDice() {
       const topRow = document.getElementById("passPlayTopRow");
       const bottomRow = document.getElementById("passPlayBottomRow");
-      const mainDice = document.getElementById("diceBtn");
       const gameScreen = document.getElementById("gameScreen");
-      if (!topRow || !bottomRow || !mainDice) return;
+      const mainDice = document.getElementById("diceBtn");
+      if (!topRow || !bottomRow || !gameScreen) return;
 
-      const isMatchOpen = gameScreen ? gameScreen.classList.contains("active") : false;
-      const isPassPlay = state.mode !== "bot" && state.mode !== "online" && state.phase !== "OVER" && isMatchOpen;
+      const isMatchOpen = gameScreen.classList.contains("active") && state.phase !== "OVER";
+      const isPassPlay = state.mode !== "bot" && state.mode !== "online";
+      gameScreen.classList.toggle("mode-passplay", isMatchOpen && isPassPlay);
 
-      const activeList = Array.isArray(state.activeColors) ? state.activeColors : [];
-      topRow.classList.toggle("active", isPassPlay && (activeList.includes(0) || activeList.includes(1)));
-      bottomRow.classList.toggle("active", isPassPlay && (activeList.includes(2) || activeList.includes(3)));
-      mainDice.style.display = isPassPlay ? "none" : "";
-      if (!isPassPlay) return;
-
-      const activeCol = currentColor();
-      for (let i = 0; i < 4; i++) {
-        const btn = document.getElementById("ppDice" + i);
-        const nameEl = document.getElementById("ppName" + i);
-        const faceEl = document.getElementById("ppFace" + i);
-        const inGame = activeList.includes(i);
-        btn.classList.toggle("pp-hidden", !inGame);
-        if (!inGame) continue;
-
-        const isTurn = i === activeCol && !state.winners.includes(i);
-        btn.disabled = !isTurn;
-        btn.classList.toggle("turn-active", isTurn);
-        btn.classList.toggle("rolling", isTurn && mainDice.classList.contains("rolling"));
-        nameEl.textContent = getDisplayName(i);
-        if (isTurn) faceEl.textContent = state.dice !== null ? state.dice : "🎲";
+      if (!isMatchOpen) {
+        topRow.classList.remove("active");
+        bottomRow.classList.remove("active");
+        return;
       }
+
+      // Visual corners match drawBoard(): 0=TL, 1=TR, 2=BR, 3=BL shifted by getBoardQuarterTurns()
+      const turns = getBoardQuarterTurns();
+      const baseCornerIds = ["cornerTL", "cornerTR", "cornerBR", "cornerBL"];
+      const activeList = Array.isArray(state.activeColors) ? state.activeColors : [];
+      const activeCol = currentColor();
+
+      baseCornerIds.forEach(id => {
+        const btn = document.getElementById(id);
+        btn.classList.add("pp-hidden");
+        btn.classList.remove("turn-active", "show-hand", "rolling");
+      });
+
+      const usedCorners = new Set();
+      activeList.forEach(colIdx => {
+        const visualSlot = (colIdx + turns) % 4;
+        const cornerId = baseCornerIds[visualSlot];
+        usedCorners.add(cornerId);
+
+        const btn = document.getElementById(cornerId);
+        const isTurn = colIdx === activeCol && !state.winners.includes(colIdx);
+        const canTapRoll = isTurn && state.phase === "ROLL" && isMyTurn();
+
+        btn.classList.remove("pp-hidden");
+        btn.style.setProperty("--pp-color", COLORS[colIdx]);
+        btn.disabled = !canTapRoll;
+        btn.onclick = () => handleCornerDiceTap(colIdx);
+        btn.classList.toggle("turn-active", isTurn);
+        btn.classList.toggle("show-hand", canTapRoll);
+        btn.classList.toggle("rolling", Boolean(isTurn && mainDice && mainDice.classList.contains("rolling")));
+
+        btn.querySelector(".pp-name").textContent = getDisplayName(colIdx);
+        if (isTurn) {
+          btn.querySelector(".pp-dice-face").textContent = state.dice !== null ? state.dice : "🎲";
+        }
+      });
+
+      topRow.classList.toggle("active", usedCorners.has("cornerTL") || usedCorners.has("cornerTR"));
+      bottomRow.classList.toggle("active", usedCorners.has("cornerBL") || usedCorners.has("cornerBR"));
     }
+
 
 
         function rollDice(forcedValue) {
