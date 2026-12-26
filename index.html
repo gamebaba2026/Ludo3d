@@ -145,15 +145,7 @@
     /* Hide bottom "Your turn / Tap dice" bar in ALL 3 modes */
     #controlsBox { display: none !important; }
 
-    /* Hide Chat, turn notification label, and status text in Pass & Play */
-    #gameScreen.mode-passplay #turnLabel,
-    #gameScreen.mode-passplay #statusText,
-    #gameScreen.mode-passplay [id*="chat" i],
-    #gameScreen.mode-passplay [class*="chat" i] {
-      display: none !important;
-    }
-
-    /* Hide 4-player Pass & Play inputs by default (shown only in Pass & Play) */
+        /* Hide 4-player Pass & Play inputs by default, and never show them during a match */
     #passPlayNamesBox {
       display: none;
       grid-template-columns: repeat(2, 1fr);
@@ -163,6 +155,39 @@
       margin: 8px auto;
     }
     #passPlayNamesBox.active { display: grid; }
+    #gameScreen.active #passPlayNamesBox,
+    body.in-match #passPlayNamesBox {
+      display: none !important;
+    }
+
+    /* Hide the status / "chance to roll" bar under YOUR TURN in ALL 3 modes */
+    #statusText,
+    #statusBar,
+    .status-bar {
+      display: none !important;
+    }
+
+    /* Hide Chat and Poke in Pass & Play AND Bot AI (Online only) */
+    #gameScreen:not(.mode-online) [id*="chat" i],
+    #gameScreen:not(.mode-online) [class*="chat" i],
+    #gameScreen:not(.mode-online) [id*="poke" i],
+    #gameScreen:not(.mode-online) [class*="poke" i] {
+      display: none !important;
+    }
+
+    /* Realistic tumbling dice spin on the active corner dice face */
+    @keyframes realisticDiceRoll {
+      0%   { transform: rotate(0deg) scale(1); }
+      25%  { transform: rotate(95deg) scale(1.18); }
+      50%  { transform: rotate(190deg) scale(0.94); }
+      75%  { transform: rotate(285deg) scale(1.16); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .pp-dice-btn.rolling .pp-dice-face {
+      display: inline-flex;
+      animation: realisticDiceRoll 0.36s linear infinite;
+      box-shadow: 0 0 10px var(--pp-color, #ffffff);
+    }
 
     
 
@@ -224,12 +249,25 @@
       </div>
     </div>
   </div>
-      <div id="passPlayNamesBox">
-      <input id="ppInput0" class="pp-name-input" style="--pp-color:#ef4444" type="text" placeholder="Red name (optional)" />
-      <input id="ppInput1" class="pp-name-input" style="--pp-color:#22c55e" type="text" placeholder="Green name (optional)" />
-      <input id="ppInput3" class="pp-name-input" style="--pp-color:#3b82f6" type="text" placeholder="Blue name (optional)" />
-      <input id="ppInput2" class="pp-name-input" style="--pp-color:#eab308" type="text" placeholder="Yellow name (optional)" />
+    <div id="passPlayNamesBox">
+      <div class="pp-slot" data-col="0">
+        <button type="button" class="pp-col-toggle selected" style="--pp-color:#ef4444" onclick="togglePassPlayColor(0)">✓ Red</button>
+        <input id="ppInput0" class="pp-name-input" style="--pp-color:#ef4444" type="text" placeholder="Red name" />
       </div>
+      <div class="pp-slot" data-col="1">
+        <button type="button" class="pp-col-toggle selected" style="--pp-color:#22c55e" onclick="togglePassPlayColor(1)">✓ Green</button>
+        <input id="ppInput1" class="pp-name-input" style="--pp-color:#22c55e" type="text" placeholder="Green name" />
+      </div>
+      <div class="pp-slot" data-col="3">
+        <button type="button" class="pp-col-toggle selected" style="--pp-color:#3b82f6" onclick="togglePassPlayColor(3)">✓ Blue</button>
+        <input id="ppInput3" class="pp-name-input" style="--pp-color:#3b82f6" type="text" placeholder="Blue name" />
+      </div>
+      <div class="pp-slot" data-col="2">
+        <button type="button" class="pp-col-toggle selected" style="--pp-color:#eab308" onclick="togglePassPlayColor(2)">✓ Yellow</button>
+        <input id="ppInput2" class="pp-name-input" style="--pp-color:#eab308" type="text" placeholder="Yellow name" />
+      </div>
+    </div>
+
   
 
   <div id="gameScreen" class="screen">
@@ -884,12 +922,57 @@
       handleDiceTap();
     }
     
+        let passPlaySelectedColors = [0, 1, 2, 3];
+    let diceFaceShuffleTimer = null;
+
+    function togglePassPlayColor(colIdx) {
+      const exists = passPlaySelectedColors.includes(colIdx);
+      if (exists) {
+        if (passPlaySelectedColors.length <= 2) return;
+        passPlaySelectedColors = passPlaySelectedColors.filter(c => c !== colIdx);
+      } else {
+        passPlaySelectedColors = [...passPlaySelectedColors, colIdx].sort((a, b) => a - b);
+      }
+      state.activeColors = [...passPlaySelectedColors];
+      syncLobbyPassPlayNames();
+    }
+
     function syncLobbyPassPlayNames() {
       const box = document.getElementById("passPlayNamesBox");
+      const gameScreen = document.getElementById("gameScreen");
+      const inMatch = Boolean(gameScreen && gameScreen.classList.contains("active"));
+      document.body.classList.toggle("in-match", inMatch);
       if (!box) return;
+
       const isPassPlay = state.mode !== "bot" && state.mode !== "online";
-      box.classList.toggle("active", isPassPlay);
+      box.classList.toggle("active", !inMatch && isPassPlay);
+
+      box.querySelectorAll(".pp-slot").forEach(slot => {
+        const col = Number(slot.dataset.col);
+        const picked = passPlaySelectedColors.includes(col);
+        const toggleBtn = slot.querySelector(".pp-col-toggle");
+        const inputEl = slot.querySelector(".pp-name-input");
+        toggleBtn.classList.toggle("selected", picked);
+        toggleBtn.textContent = (picked ? "✓ " : "+ ") + COLOR_NAMES[col];
+        inputEl.style.display = picked ? "block" : "none";
+      });
     }
+
+    function startDiceFaceShuffle() {
+      stopDiceFaceShuffle();
+      diceFaceShuffleTimer = setInterval(() => {
+        const face = document.querySelector(".pp-dice-btn.turn-active .pp-dice-face");
+        if (face) face.textContent = String(Math.floor(Math.random() * 6) + 1);
+      }, 65);
+    }
+
+    function stopDiceFaceShuffle() {
+      if (diceFaceShuffleTimer !== null) {
+        clearInterval(diceFaceShuffleTimer);
+        diceFaceShuffleTimer = null;
+      }
+    }
+
 
     document.addEventListener("click", () => {
       setTimeout(syncLobbyPassPlayNames, 0);
@@ -904,14 +987,16 @@
 
       const isMatchOpen = gameScreen.classList.contains("active") && state.phase !== "OVER";
       const isPassPlay = state.mode !== "bot" && state.mode !== "online";
+      const isOnline = state.mode === "online";
       gameScreen.classList.toggle("mode-passplay", isMatchOpen && isPassPlay);
-            const hideChat = isMatchOpen && isPassPlay;
-      document.querySelectorAll('[id*="chat" i], [class*="chat" i], button').forEach(el => {
-        const isChatEl = /chat/i.test(el.id) || /chat/i.test(String(el.className)) || el.textContent.trim().toLowerCase() === "chat";
-        if (isChatEl) el.style.display = hideChat ? "none" : "";
+      gameScreen.classList.toggle("mode-online", isMatchOpen && isOnline);
+
+      const showSocial = isMatchOpen && isOnline;
+      document.querySelectorAll('[id*="chat" i], [class*="chat" i], [id*="poke" i], [class*="poke" i], button').forEach(el => {
+        const label = el.textContent.trim().toLowerCase();
+        const isSocial = /chat|poke/i.test(el.id) || /chat|poke/i.test(String(el.className)) || label === "chat" || label === "poke";
+        if (isSocial) el.style.display = showSocial ? "" : "none";
       });
-      
-      if (isMatchOpen && isPassPlay) applyPassPlayNames();
 
       if (!isMatchOpen) {
         topRow.classList.remove("active");
@@ -961,13 +1046,16 @@
 
 
 
+
         function rollDice(forcedValue) {
   state.phase = "ANIMATING";
   const diceEl = document.getElementById("diceBtn");
   diceEl.classList.add("rolling"); playTone(320, "triangle", 0.08, 0.14);
   syncPassPlayDice();
+  startDiceFaceShuffle();
   setTimeout(() => {
     diceEl.classList.remove("rolling");
+    stopDiceFaceShuffle();
     const val = (forcedValue !== null && forcedValue !== undefined) ? forcedValue : (Math.floor(Math.random() * 6) + 1);
     state.dice = val; playTone(520, "sine", 0.12, 0.15);
     if (val === 6) {
