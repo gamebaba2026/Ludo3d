@@ -900,6 +900,7 @@
       const isMatchOpen = gameScreen.classList.contains("active") && state.phase !== "OVER";
       const isPassPlay = state.mode !== "bot" && state.mode !== "online";
       gameScreen.classList.toggle("mode-passplay", isMatchOpen && isPassPlay);
+      if (isMatchOpen && isPassPlay) applyPassPlayNames();
 
       if (!isMatchOpen) {
         topRow.classList.remove("active");
